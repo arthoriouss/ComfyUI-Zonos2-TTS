@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Keep runtime behavior unchanged.
+- Fix lightweight GitHub Actions tests on Python 3.10/3.11/3.12 when Torch is not installed.
+- Make `nodes/__init__.py` tolerant to optional runtime-only dependency imports.
+- Improve README and README_FR with clearer setup, backend, preset, and CI documentation.
+
 ## 1.2.0
 
 - Added `conditioning_preset` to `Zonos2 TTS Generate` and `Zonos2 TTS Voice Clone`.

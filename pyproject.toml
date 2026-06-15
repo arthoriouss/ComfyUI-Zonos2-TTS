@@ -1,7 +1,7 @@
 [project]
 name = "ComfyUI-Zonos2-TTS"
 description = "Native in-process ZONOS2 text-to-speech and voice-cloning nodes for ComfyUI, with a native backend installer and server-free workflows."
-version = "1.2.0"
+version = "1.2.1"
 license = {file = "LICENSE"}
 readme = "README.md"
 requires-python = ">=3.10,<3.13"

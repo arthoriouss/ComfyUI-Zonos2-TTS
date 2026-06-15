@@ -1,10 +1,20 @@
 # ComfyUI Zonos2 TTS
 
-Nœuds ComfyUI natifs, sans serveur HTTP séparé, pour Zyphra/ZONOS2 : génération TTS et clonage vocal audio-only.
+Nœuds ComfyUI natifs, sans serveur HTTP séparé, pour **Zyphra/ZONOS2** : génération TTS et clonage vocal audio-only.
 
 Ce projet garde une UX propre dans ComfyUI et installe un backend PyTorch natif séparé pour l'inférence ZONOS2.
 
 > Utilise uniquement ta propre voix ou une voix avec autorisation explicite. Indique que l'audio généré est synthétique.
+
+## Points forts
+
+- Workflow ComfyUI natif, sans serveur HTTP séparé.
+- Génération TTS et clonage vocal audio-only.
+- Nœud Setup pour installer et diagnostiquer le backend.
+- Fallback attention Windows via PyTorch SDPA.
+- Nœud de nettoyage léger pour les références audio.
+- Presets de conditionnement guidés + mode manuel avancé.
+- Aucun poids modèle, aucune voix personnelle et aucun audio généré dans le dépôt.
 
 ## Fonctionnement
 
@@ -24,14 +34,16 @@ Le dossier `backend/Zonos2_TTS-ComfyUI` contient le moteur PyTorch natif utilis�
 
 ## Nœuds
 
-- `Zonos2 TTS Setup`
-- `Zonos2 TTS Load Model`
-- `Zonos2 TTS Generate`
-- `Zonos2 TTS Voice Clone`
-- `Zonos2 TTS Clean Reference Audio`
-- `Zonos2 TTS Diagnostics`
-- `Zonos2 TTS Free Memory`
-- `Zonos2 TTS Startup Status`
+| Nœud | Rôle |
+|---|---|
+| `Zonos2 TTS Setup` | Vérifier/installer le backend natif et les dépendances légères. |
+| `Zonos2 TTS Load Model` | Charger ZONOS2 et choisir dtype/modèle/attention. |
+| `Zonos2 TTS Generate` | Générer une voix sans référence audio. |
+| `Zonos2 TTS Voice Clone` | Générer une voix à partir d'une référence audio. |
+| `Zonos2 TTS Clean Reference Audio` | Nettoyage DSP léger pour la référence. |
+| `Zonos2 TTS Diagnostics` | Diagnostic environnement/backend/modèles. |
+| `Zonos2 TTS Free Memory` | Décharger ZONOS2 de la mémoire. |
+| `Zonos2 TTS Startup Status` | Vérification rapide sous forme de nœud. |
 
 ## Installation
 
@@ -45,13 +57,16 @@ Puis, au choix :
 
 ### Option A — depuis ComfyUI
 
-Ajoute `Zonos2 TTS Setup`, choisis :
+1. Lance ComfyUI.
+2. Ajoute `Zonos2 TTS Setup`.
+3. Mets `action` sur :
 
 ```text
 Install/update backend + dependencies
 ```
 
-Lance la queue une fois, puis redémarre complètement ComfyUI.
+4. Lance la queue une fois.
+5. Redémarre complètement ComfyUI.
 
 ### Option B — script Windows portable
 
@@ -156,7 +171,7 @@ Si ta VRAM est limitée, commence avec le modèle FP8 mixed. Si tu as assez de V
 
 ZONOS2 utilise des **buckets de conditionnement** pour certains paramètres acoustiques. Cela signifie que les champs comme `speaking_rate`, `loudness_lufs`, `estimated_snr`, `maximum_pause`, `estimated_bandlimit_hz`, `leading_silence` et `trailing_silence` représentent volontairement des plages, pas des valeurs numériques libres.
 
-La v1.2.0 ajoute `conditioning_preset` :
+La v1.2 ajoute `conditioning_preset` :
 
 - `Manual advanced buckets` : utilise les buckets choisis manuellement.
 - `Faithful clean clone — recommended` : clonage fidèle propre.
@@ -181,7 +196,7 @@ Réglage conseillé pour commencer en clonage :
 conditioning_preset = Faithful clean clone — recommended
 accurate_mode = true
 temperature = 1.00 à 1.15
-topk = 80 à 106
+top_k = 80 à 106
 min_p = 0.18 à 0.20
 top_p = 0.0
 ```
@@ -192,7 +207,7 @@ Pour un rendu plus expressif :
 conditioning_preset = Expressive natural voice
 accurate_mode = false
 temperature = 1.10 à 1.25
-topk = 106
+top_k = 106
 min_p = 0.18
 top_p = 0.0
 ```
@@ -208,6 +223,17 @@ Utilise `flash_attention` uniquement si ton environnement possède vraiment une 
 `Zonos2 TTS Free Memory` sert à décharger ZONOS2 de la VRAM/RAM après génération.
 
 Tu peux l’utiliser seul quand tu as fini avec ZONOS2 et que tu veux repasser à un autre workflow lourd, comme SDXL, Flux, vidéo ou un autre modèle TTS.
+
+## Développement et CI
+
+Le workflow GitHub Actions exécute volontairement des tests légers sans installer Torch, ComfyUI, les poids modèles ou le backend natif. Les imports nécessaires seulement au runtime sont protégés pour permettre de valider le packaging et la logique utilitaire dans un environnement Python propre.
+
+Vérifications locales :
+
+```bash
+python -m compileall -q .
+python -m pytest -q
+```
 
 ## Publication ComfyUI Registry
 

@@ -1,14 +1,24 @@
 # ComfyUI Zonos2 TTS
 
-Server-free ComfyUI nodes for Zyphra/ZONOS2 text-to-speech and audio-only voice cloning.
+Native, server-free ComfyUI nodes for **Zyphra/ZONOS2** text-to-speech and audio-only voice cloning.
 
-This project keeps a clean ComfyUI UX while installing a separate native PyTorch backend for ZONOS2 inference.
+This nodepack keeps the ComfyUI experience simple while installing a separate native PyTorch backend for in-process ZONOS2 inference. No HTTP server is started by this wrapper.
 
 > Use only voices you own or have explicit permission to clone. Disclose synthetic audio.
 
+## Highlights
+
+- Native ComfyUI workflow, no separate HTTP server.
+- TTS generation and audio-only voice cloning.
+- Setup node for backend installation and diagnostics.
+- Windows-friendly attention fallback using PyTorch SDPA.
+- Reference-audio cleanup node for safer voice cloning.
+- Guided voice-conditioning presets plus manual bucket controls for advanced users.
+- No model weights, personal voices, or generated audio included in this repository.
+
 ## How it works
 
-This is not an HTTP server integration. The native backend is imported into the same Python process as ComfyUI.
+This is **not** an HTTP server integration. The native backend is imported into the same Python process as ComfyUI.
 
 ```text
 ComfyUI
@@ -24,20 +34,22 @@ The `backend/Zonos2_TTS-ComfyUI` folder contains the native PyTorch engine used 
 
 ## Why this exists
 
-The official ZONOS2 repository exposes both a server API and an offline Python API, but the official local environment is Linux/CUDA-oriented. This nodepack keeps a clean ComfyUI UX while relying on the community native backend for in-process ComfyUI execution.
+The official ZONOS2 project exposes server and offline APIs, but the official local environment is Linux/CUDA-oriented. This nodepack keeps a clean ComfyUI UX while relying on the community native backend for in-process ComfyUI execution.
 
 ## Nodes
 
-- `Zonos2 TTS Setup`
-- `Zonos2 TTS Load Model`
-- `Zonos2 TTS Generate`
-- `Zonos2 TTS Voice Clone`
-- `Zonos2 TTS Clean Reference Audio`
-- `Zonos2 TTS Diagnostics`
-- `Zonos2 TTS Free Memory`
-- `Zonos2 TTS Startup Status`
+| Node | Purpose |
+|---|---|
+| `Zonos2 TTS Setup` | Check/install the native backend and lightweight dependencies. |
+| `Zonos2 TTS Load Model` | Load ZONOS2 and select dtype/model/attention settings. |
+| `Zonos2 TTS Generate` | Generate speech without a reference voice. |
+| `Zonos2 TTS Voice Clone` | Generate speech from a reference voice. |
+| `Zonos2 TTS Clean Reference Audio` | Light DSP cleanup for reference audio. |
+| `Zonos2 TTS Diagnostics` | Environment/backend/model diagnostics. |
+| `Zonos2 TTS Free Memory` | Unload active ZONOS2 resources from memory. |
+| `Zonos2 TTS Startup Status` | Quick status check shown as a node. |
 
-## Install
+## Installation
 
 From `ComfyUI/custom_nodes`:
 
@@ -47,15 +59,18 @@ git clone https://github.com/arthoriouss/ComfyUI-Zonos2-TTS.git
 
 Then either use the setup node inside ComfyUI or run the installer from the new folder.
 
-### Option A — one-click inside ComfyUI
+### Option A — setup inside ComfyUI
 
-Add `Zonos2 TTS Setup`, set `action` to:
+1. Start ComfyUI.
+2. Add `Zonos2 TTS Setup`.
+3. Set `action` to:
 
 ```text
 Install/update backend + dependencies
 ```
 
-Queue it once, then fully restart ComfyUI.
+4. Queue it once.
+5. Fully restart ComfyUI.
 
 ### Option B — Windows portable ComfyUI
 
@@ -73,7 +88,7 @@ From the `ComfyUI-Zonos2-TTS` folder:
 python install.py --backend native
 ```
 
-The installer does not intentionally replace ComfyUI's `torch`, `torchaudio`, or `transformers`.
+The installer does not intentionally replace ComfyUI's `torch`, `torchaudio`, or `transformers` packages.
 
 ## Backend missing
 
@@ -160,7 +175,7 @@ Start with the FP8 mixed model if VRAM is tight. Use BF16 if you have enough VRA
 
 ZONOS2 uses **bucketed conditioning** for acoustic controls. Fields such as `speaking_rate`, `loudness_lufs`, `estimated_snr`, `maximum_pause`, `estimated_bandlimit_hz`, `leading_silence`, and `trailing_silence` intentionally expose ranges rather than arbitrary free numeric values.
 
-Version 1.2.0 adds `conditioning_preset`:
+Version 1.2 adds `conditioning_preset`:
 
 - `Manual advanced buckets`: use the advanced bucket controls as-is.
 - `Faithful clean clone — recommended`: clean faithful cloning.
@@ -185,7 +200,7 @@ Recommended starting point for voice cloning:
 conditioning_preset = Faithful clean clone — recommended
 accurate_mode = true
 temperature = 1.00 to 1.15
-topk = 80 to 106
+top_k = 80 to 106
 min_p = 0.18 to 0.20
 top_p = 0.0
 ```
@@ -196,7 +211,7 @@ For a more expressive result:
 conditioning_preset = Expressive natural voice
 accurate_mode = false
 temperature = 1.10 to 1.25
-topk = 106
+top_k = 106
 min_p = 0.18
 top_p = 0.0
 ```
@@ -212,6 +227,17 @@ Use `flash_attention` only if your environment really has a working compatible F
 `Zonos2 TTS Free Memory` unloads ZONOS2 from VRAM/RAM after generation.
 
 You can run it by itself when you are done with ZONOS2 and want to switch to another heavy workflow such as SDXL, Flux, video, or another TTS model.
+
+## Development and CI
+
+The GitHub Actions workflow intentionally runs lightweight syntax and unit tests without installing Torch, ComfyUI, model weights, or the native backend. Runtime-only imports are guarded so CI can validate packaging and helper logic in a clean Python environment.
+
+Local checks:
+
+```bash
+python -m compileall -q .
+python -m pytest -q
+```
 
 ## Publish to ComfyUI Registry
 
