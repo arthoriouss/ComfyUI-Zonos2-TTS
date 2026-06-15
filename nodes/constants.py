@@ -1,0 +1,2 @@
+MODEL_TYPE = "ZONOS2_TTS_MODEL"
+CATEGORY = "audio/Zonos2 TTS"

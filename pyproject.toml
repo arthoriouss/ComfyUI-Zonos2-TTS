@@ -1,0 +1,29 @@
+[project]
+name = "ComfyUI-Zonos2-TTS"
+description = "Native in-process ZONOS2 text-to-speech and voice-cloning nodes for ComfyUI, with a native backend installer and server-free workflows."
+version = "1.2.0"
+license = {file = "LICENSE"}
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "accelerate",
+  "huggingface-hub",
+  "safetensors",
+  "tqdm",
+]
+
+[project.urls]
+Repository = "https://github.com/arthoriouss/ComfyUI-Zonos2-TTS"
+ZONOS2 = "https://github.com/Zyphra/ZONOS2"
+NativeBackend = "https://github.com/Saganaki22/Zonos2_TTS-ComfyUI"
+
+[tool.comfy]
+PublisherId = "YOUR_PUBLISHER_ID"
+DisplayName = "Zonos2 TTS"
+Icon = ""
+PreInstall = "install.py"
+
+[tool.zonos2-tts]
+backend = "Saganaki22/Zonos2_TTS-ComfyUI"
+model-folder = "ComfyUI/models/zonos2"
+notes = "Native backend is installed into backend/Zonos2_TTS-ComfyUI by install.py or the Zonos2 TTS Setup node."

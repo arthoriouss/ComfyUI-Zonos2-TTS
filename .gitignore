@@ -1,0 +1,34 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Model weights / caches
+models/
+backend/Zonos2_TTS-ComfyUI/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.onnx
+*.npy
+*.npz
+
+# Personal or generated audio
+voices/
+references/
+input/
+output/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.opus
+
+# Local tooling
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

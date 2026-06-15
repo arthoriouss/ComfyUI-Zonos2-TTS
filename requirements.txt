@@ -1,0 +1,4 @@
+accelerate
+huggingface-hub
+safetensors
+tqdm

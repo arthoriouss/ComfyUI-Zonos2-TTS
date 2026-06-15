@@ -1,0 +1,7 @@
+.git/
+.github/
+tests/
+docs/
+backend/Zonos2_TTS-ComfyUI/
+*.zip
+*.sha256

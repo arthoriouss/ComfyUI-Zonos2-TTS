@@ -1,0 +1,23 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create archive
+        run: |
+          cd ..
+          zip -r ComfyUI-Zonos2-TTS.zip ComfyUI-Zonos2-TTS -x '*/.git/*' '*/__pycache__/*' '*/backend/Zonos2_TTS-ComfyUI/*'
+          sha256sum ComfyUI-Zonos2-TTS.zip > ComfyUI-Zonos2-TTS.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ComfyUI-Zonos2-TTS
+          path: |
+            ../ComfyUI-Zonos2-TTS.zip
+            ../ComfyUI-Zonos2-TTS.zip.sha256
